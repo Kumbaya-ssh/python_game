@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dodge the Blocks</title>
+  <style>
+    body {
+      background: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      color: white;
+      font-family: sans-serif;
+    }
+    #score {
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+    canvas {
+      background: #333;
+      border: 3px solid #00ff99;
+    }
+  </style>
+</head>
+<body>
+  <div id="score">Score: 0</div>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let player = { x: 180, y: 550, width: 40, height: 40, speed: 6 };
+    let blocks = [];
+    let score = 0;
+    let gameOver = false;
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" && player.x > 0) player.x -= player.speed;
+      if (e.key === "ArrowRight" && player.x + player.width < canvas.width) player.x += player.speed;
+    });
+
+    function spawnBlock() {
+      let size = Math.random() * 40 + 20;
+      let x = Math.random() * (canvas.width - size);
+      blocks.push({ x: x, y: -size, size: size, speed: 3 + Math.random() * 3 });
+    }
+
+    function update() {
+      if (gameOver) {
+        ctx.fillStyle = "white";
+        ctx.font = "30px Arial";
+        ctx.fillText("Game Over!", 120, 300);
+        return;
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw player
+      ctx.fillStyle = "#00ff99";
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+
+      // Draw and move blocks
+      for (let i = 0; i < blocks.length; i++) {
+        let b = blocks[i];
+        b.y += b.speed;
+        ctx.fillStyle = "red";
+        ctx.fillRect(b.x, b.y, b.size, b.size);
+
+        // Collision detection
+        if (
+          b.x < player.x + player.width &&
+          b.x + b.size > player.x &&
+          b.y < player.y + player.height &&
+          b.y + b.size > player.y
+        ) {
+          gameOver = true;
+        }
+
+        // Remove old blocks
+        if (b.y > canvas.height) {
+          blocks.splice(i, 1);
+          i--;
+          score++;
+          document.getElementById("score").textContent = "Score: " + score;
+        }
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    setInterval(spawnBlock, 1000);
+    update();
+  </script>
+</body>
+</html>
